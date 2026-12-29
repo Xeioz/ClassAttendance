@@ -236,10 +236,36 @@ export function SessionWorkspace({
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-sm">
-              Attendance rate: {(summary.rate * 100).toFixed(1)}% (present + late / enrolled).{' '}
-              {pendingDisputes} unresolved disputes.
-            </p>
+            <div className="mt-4">
+              {summary.total > 0 && (
+                <div
+                  className="mb-2 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
+                  role="img"
+                  aria-label={`${summary.counts.PRESENT} present, ${summary.counts.LATE} late, ${summary.counts.EXCUSED} excused, ${summary.counts.ABSENT} absent, ${summary.counts.PENDING} not yet recorded`}
+                >
+                  <div
+                    className="bg-forest transition-all"
+                    style={{ width: `${(summary.counts.PRESENT / summary.total) * 100}%` }}
+                  />
+                  <div
+                    className="bg-amber-500 transition-all"
+                    style={{ width: `${(summary.counts.LATE / summary.total) * 100}%` }}
+                  />
+                  <div
+                    className="bg-sky-600 transition-all"
+                    style={{ width: `${(summary.counts.EXCUSED / summary.total) * 100}%` }}
+                  />
+                  <div
+                    className="bg-rose-600 transition-all"
+                    style={{ width: `${(summary.counts.ABSENT / summary.total) * 100}%` }}
+                  />
+                </div>
+              )}
+              <p className="text-sm">
+                Attendance rate: {(summary.rate * 100).toFixed(1)}% (present + late / enrolled).{' '}
+                {pendingDisputes} unresolved disputes.
+              </p>
+            </div>
           </section>
           {session.state === 'ACTIVE' ? (
             <section className={`card grid gap-5 ${view !== 'scan' ? 'hidden' : ''}`}>
@@ -287,6 +313,74 @@ export function SessionWorkspace({
                 onPending={setPending}
                 paused={manualOpen || reviewing || view !== 'scan' || busy}
               />
+              <details className="rounded-xl border border-slate-200 bg-paper p-4">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">
+                  QR scan simulator (no camera needed)
+                </summary>
+                <p className="mt-2 text-xs text-slate-600">
+                  Generates a genuine v1 JSON QR pass with room challenge{' '}
+                  <span className="font-mono font-semibold">{session.roomPin}</span> and runs it
+                  through the encrypted IndexedDB + audit pipeline.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="secondary min-h-10 px-3 py-1.5 text-xs"
+                    disabled={pending || busy || operationBusy || manualOpen || reviewing}
+                    onClick={() => {
+                      const nextUnrecorded = session.roster.find(
+                        (st) => !attendance.has(st.token),
+                      );
+                      const target = nextUnrecorded ?? session.roster[0];
+                      if (!target) return;
+                      const raw = JSON.stringify({
+                        v: 1,
+                        id: target.id,
+                        ch: session.roomPin,
+                        ts: Math.floor(Date.now() / 1000),
+                      });
+                      void scan(raw);
+                    }}
+                  >
+                    Simulate next student QR
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary min-h-10 px-3 py-1.5 text-xs"
+                    disabled={pending || busy || operationBusy || manualOpen || reviewing}
+                    onClick={() => {
+                      const recorded = session.roster.find((st) => attendance.has(st.token));
+                      const target = recorded ?? session.roster[0];
+                      if (!target) return;
+                      const raw = JSON.stringify({
+                        v: 1,
+                        id: target.id,
+                        ch: session.roomPin,
+                        ts: Math.floor(Date.now() / 1000),
+                      });
+                      void scan(raw);
+                    }}
+                  >
+                    Simulate duplicate scan
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary min-h-10 px-3 py-1.5 text-xs"
+                    disabled={pending || busy || operationBusy || manualOpen || reviewing}
+                    onClick={() => {
+                      const raw = JSON.stringify({
+                        v: 1,
+                        id: '2026-9999',
+                        ch: session.roomPin,
+                        ts: Math.floor(Date.now() / 1000),
+                      });
+                      void scan(raw);
+                    }}
+                  >
+                    Simulate unlisted QR
+                  </button>
+                </div>
+              </details>
               {manualOpen ? (
                 <p className="text-sm">Camera paused while manual attendance is open.</p>
               ) : null}

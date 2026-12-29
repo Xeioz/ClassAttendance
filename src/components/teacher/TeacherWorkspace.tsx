@@ -23,6 +23,7 @@ import { SessionForm } from './SessionForm';
 import { SessionWorkspace } from './SessionWorkspace';
 import { ClassForm } from './ClassForm';
 import { MasterListImport } from './MasterListImport';
+import { StudentHistoryPanel } from './StudentHistoryPanel';
 
 export function TeacherWorkspace({
   keys,
@@ -42,6 +43,7 @@ export function TeacherWorkspace({
   const [workspaceNotice, setWorkspaceNotice] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [selectedStudent, setSelectedStudent] = useState<Student>();
   const refresh = useCallback(async () => {
     setRevision((value) => value + 1);
   }, []);
@@ -476,11 +478,23 @@ export function TeacherWorkspace({
                   <h3 className="mb-4 text-lg">Enrolled students ({members.length})</h3>
                   <ul className="divide-y">
                     {rosterPage.visible.map((student) => (
-                      <li key={student.token} className="py-3">
-                        <span className="font-semibold">{student.name}</span>
-                        <span className="ml-3 font-mono text-sm">
-                          {student.displayId ?? student.id}
-                        </span>
+                      <li
+                        key={student.token}
+                        className="flex flex-wrap items-center justify-between gap-2 py-3"
+                      >
+                        <div>
+                          <span className="font-semibold">{student.name}</span>
+                          <span className="ml-3 font-mono text-sm text-slate-600">
+                            {student.displayId ?? student.id}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="secondary min-h-9 px-3 py-1 text-xs"
+                          onClick={() => setSelectedStudent(student)}
+                        >
+                          History →
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -495,6 +509,15 @@ export function TeacherWorkspace({
                     <p>Import a CSV or review the existing section roster above.</p>
                   )}
                 </section>
+                {selectedStudent && members.some((m) => m.token === selectedStudent.token) && (
+                  <StudentHistoryPanel
+                    keys={keys}
+                    sessions={classHistory}
+                    student={selectedStudent}
+                    onClose={() => setSelectedStudent(undefined)}
+                    onOpenSession={(session) => navigate(sessionPath(session))}
+                  />
+                )}
               </div>
             ) : task === 'overview' ? (
               <section className="card">

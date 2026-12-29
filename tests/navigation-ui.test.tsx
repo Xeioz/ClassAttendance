@@ -16,10 +16,26 @@ vi.mock('../src/components/student/DynamicQR', () => ({
   DynamicQR: ({ id }: { id: string }) => <div>QR for {id}</div>,
 }));
 configure({ asyncUtilTimeout: 5000 });
+function ensureStorage() {
+  if (typeof globalThis.localStorage !== 'undefined' && typeof globalThis.localStorage.clear === 'function') {
+    return;
+  }
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    get length() { return store.size; },
+    clear: () => store.clear(),
+    getItem: (k: string) => store.get(k) ?? null,
+    key: (i: number) => [...store.keys()][i] ?? null,
+    removeItem: (k: string) => { store.delete(k); },
+    setItem: (k: string, v: string) => { store.set(k, String(v)); },
+  });
+}
+
 beforeEach(async () => {
   vi.stubGlobal('crypto', webcrypto);
   vi.stubGlobal('isSecureContext', true);
   history.replaceState(null, '', '/#/');
+  ensureStorage();
   localStorage.clear();
   await db.transaction('rw', db.tables, async () => {
     for (const table of db.tables) await table.clear();

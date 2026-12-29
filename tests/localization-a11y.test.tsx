@@ -17,8 +17,24 @@ import { createSession, getAttendance, saveRoster } from '../src/domain/attendan
 import type { Session, VaultKeys } from '../src/types';
 
 const defaultExcusedLabel = resources.en['status.EXCUSED'];
+function ensureStorage() {
+  if (typeof globalThis.localStorage !== 'undefined' && typeof globalThis.localStorage.clear === 'function') {
+    return;
+  }
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    get length() { return store.size; },
+    clear: () => store.clear(),
+    getItem: (k: string) => store.get(k) ?? null,
+    key: (i: number) => [...store.keys()][i] ?? null,
+    removeItem: (k: string) => { store.delete(k); },
+    setItem: (k: string, v: string) => { store.set(k, String(v)); },
+  });
+}
+
 beforeEach(async () => {
   vi.stubGlobal('crypto', webcrypto);
+  ensureStorage();
   localStorage.clear();
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute('open', '');

@@ -3,6 +3,8 @@ import { isTeacherBusy, useTeacherBusy } from '../../domain/operations';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { db, requestPersistence } from '../../db/db';
 import { unlockVault } from '../../db/vault';
+import { seedInteractiveDemo } from '../../domain/demoSeed';
+import { navigate, useRoute } from '../../hooks/route';
 import { errorMessage } from '../../utils/errors';
 import type { VaultKeys } from '../../types';
 import { BackupControls } from './BackupControls';
@@ -24,6 +26,36 @@ export function TeacherPortal({ onActive }: { onActive: (active: boolean) => voi
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [persistence, setPersistence] = useState('');
+  const [confirmDemoReplace, setConfirmDemoReplace] = useState(false);
+  const path = useRoute();
+  const isDemoRoute = path === '/teacher/demo';
+
+  const launchDemo = useCallback(async () => {
+    if (busy) return;
+    const attempt = ++unlockAttempt.current;
+    setError('');
+    setBusy(true);
+    try {
+      const seeded = await seedInteractiveDemo();
+      if (attempt !== unlockAttempt.current) return;
+      setConfirmDemoReplace(false);
+      setKeys(seeded.keys);
+      setPersistence(
+        'Interactive demo loaded (Demo PIN: 123456). All records are AES-GCM-256 encrypted locally.',
+      );
+      navigate(`/teacher/classes/${seeded.classId}/sessions/${seeded.activeSession.id}`);
+    } catch (err) {
+      if (attempt === unlockAttempt.current) setError(errorMessage(err));
+    } finally {
+      if (attempt === unlockAttempt.current) setBusy(false);
+    }
+  }, [busy]);
+
+  useEffect(() => {
+    if (isDemoRoute && !keys && exists === false && !busy) {
+      void launchDemo();
+    }
+  }, [isDemoRoute, keys, exists, busy, launchDemo]);
   useEffect(() => {
     if (busy) return;
     if (errorField === 'pin') pinInput.current?.focus();
@@ -197,6 +229,59 @@ export function TeacherPortal({ onActive }: { onActive: (active: boolean) => voi
           </p>
         ) : null}
       </form>
+      <section className="card grid gap-3 border-emerald-900/20 bg-emerald-50/40">
+        <div>
+          <p className="eyebrow">Interactive demo</p>
+          <p className="mt-1 text-sm text-slate-700">
+            Load 2 sample classes, 20 students, closed history and a live QR session (PIN{' '}
+            <span className="font-mono font-semibold">123456</span>).
+          </p>
+        </div>
+        {exists && !confirmDemoReplace ? (
+          <button
+            type="button"
+            className="secondary justify-self-start"
+            disabled={busy}
+            onClick={() => setConfirmDemoReplace(true)}
+          >
+            Replace local records with demo…
+          </button>
+        ) : exists && confirmDemoReplace ? (
+          <div className="grid gap-2">
+            <p className="notice">
+              Loading the demo replaces existing browser records. Export a backup first if you need
+              to keep them.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn"
+                disabled={busy}
+                onClick={() => void launchDemo()}
+              >
+                {busy ? 'Preparing demo…' : 'Confirm load demo workspace'}
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => setConfirmDemoReplace(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="secondary justify-self-start"
+            disabled={busy || exists === undefined}
+            onClick={() => void launchDemo()}
+          >
+            {busy ? 'Preparing demo…' : 'Load interactive demo workspace'}
+          </button>
+        )}
+      </section>
       <BackupControls
         onRestored={() => {
           setPin('');

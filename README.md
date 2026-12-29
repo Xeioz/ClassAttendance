@@ -1,6 +1,37 @@
-# Attendance Desk
+# Attendance Desk — Offline-First Encrypted QR Class Attendance PWA
 
-A browser-based QR attendance website built with React 19, TypeScript, Vite, Tailwind, Dexie, WebCrypto, PapaParse, qrcode, html5-qrcode, SheetJS (import), ExcelJS (reports), and Workbox. No native application or installation is required.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-123b32?style=flat-square)](https://xeioz.github.io/ClassAttendance/)
+![React 19](https://img.shields.io/badge/React-19-172c27?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-123b32?style=flat-square)
+![WebCrypto AES-GCM-256](https://img.shields.io/badge/Crypto-AES--GCM--256%20%2B%20HMAC-123b32?style=flat-square)
+![Offline PWA](https://img.shields.io/badge/PWA-Workbox%20Offline--First-172c27?style=flat-square)
+
+A zero-server, offline-capable browser QR attendance platform built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS**, **Dexie (IndexedDB)**, **WebCrypto**, **PapaParse**, **qrcode**, **html5-qrcode**, **SheetJS** (CSV/Excel import), **ExcelJS** (styled reports), and **Workbox**. No native app installation or backend server required.
+
+### Try It in 10 Seconds (Portfolio Demo Mode)
+1. Open the live site (**[xeioz.github.io/ClassAttendance](https://xeioz.github.io/ClassAttendance/)**) or run locally.
+2. Click **Try interactive demo →** on the landing screen.
+3. This seeds a genuine **AES-GCM-256 encrypted** demo workspace (Demo PIN `123456`) with 2 classes, 20 students, 2 closed historical sessions, and 1 live session.
+4. Open **QR scan simulator (no camera needed)** to test valid scans, duplicate detection, unlisted QR handling, **Local Student History**, disputes, encrypted backup/restore, and Excel/CSV export right from a desktop browser.
+
+### Architecture Overview
+
+```mermaid
+flowchart LR
+  Student["Student Pass (#/student)\nDynamic v1 QR (ID + Room Challenge + Timestamp)"] -->|Camera or Simulator| Scanner["Teacher Scanner + ContinuousScanGate\n(1.5s debounce + hold suppression)"]
+  Scanner --> Tx["Dexie RW Transaction\n(Compound PK + Audit Log Atomic Commit)"]
+  PIN["Teacher PIN (6–12 digits)"] --> KDF["WebCrypto PBKDF2-HMAC-SHA256\n(100k iter → AES-GCM-256 + HMAC Keys)"]
+  KDF -->|96-bit IV + AAD context binding| Tx
+  Tx --> IDB["Local IndexedDB (Dexie v3)\nClasses · Rosters · Sessions · Attendance · Audit"]
+  IDB --> History["Local Student History\n& Visual Attendance Bars"]
+  IDB --> Export["ExcelJS / CSV Reports\n+ Authenticated Encrypted v3 Backups"]
+```
+
+### Engineering Highlights
+- **Client-Side Cryptography with Context Binding:** Derives separate non-extractable AES-GCM-256 and HMAC-SHA256 keys from PBKDF2; every record uses a fresh 96-bit IV and AAD (`attendance:<sessionId>:<studentToken>`) to prevent ciphertext swapping.
+- **Transactional Atomicity:** Attendance records and audit log entries commit together in a single IndexedDB `rw` transaction with compound primary keys preventing duplicates under concurrent scans.
+- **Strict Build & Offline Budgets:** Automated CI verifies student initial bundle (`<= 100 KiB` gzip), teacher lazy bundle (`<= 180 KiB` gzip), CSS (`<= 10 KiB` gzip), offline Workbox precache completeness, and 220+ Vitest + axe-core tests.
+- **Full Teacher Lifecycle:** CSV/Excel master-list import with diff preview & identity approval, multi-class templates, pre-class readiness checks, live QR scanning + F2 manual check-in, local student attendance history, dispute resolution, read-only closure with reasoned reopening, and v1/v2/v3 encrypted backup recovery.
 
 ## Run
 
