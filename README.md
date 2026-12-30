@@ -61,7 +61,7 @@ node node_modules/vite/bin/vite.js build
 node node_modules/vite/bin/vite.js preview --host 127.0.0.1
 ```
 
-See [main release integration and publishing](docs/main-release.md) for the combined branch validation and deployment requirements.
+See [deployment guide](docs/deployment.md) for branch validation and HTTPS deployment requirements.
 
 ## First classroom workflow
 
@@ -78,10 +78,6 @@ See [main release integration and publishing](docs/main-release.md) for the comb
 Desktop uses class navigation beside the selected workspace. Narrow screens use full-width class and task views with **Back to classes**. Resizing does not mount a second scanner. Defaults apply only to future sessions.
 
 See [master-list import workflow](docs/master-list-import.md) for templates, validation and limits.
-
-See [lightweight UI integration and compatibility validation](docs/prototypev2-modernized-release.md) for the current update.
-
-See [prototypev2 implementation and validation](docs/prototypev2-release.md) for migration, recovery and remaining device checks.
 
 ## Implementation map
 
@@ -133,9 +129,9 @@ Files use `.ts`/`.tsx` instead of `.js`/`.jsx` to enforce strict TypeScript. `Ex
 
 Automated tests cover crypto authentication/tampering, ID and QR validation, encoding, exact debounce/timing boundaries, concurrent duplicate writes, audit-write failures, closure, historical roster snapshots, wrong PINs, and backup recovery.
 
-Phase 3 adds read-only closure, reasoned reopening, dispute review, original timestamps, coherent report snapshots, and a native manual dialog. Phase 4 adds CI, an opt-in Pages deployment workflow, field observation tooling, user guides, and defense artifacts. See [implementation record](docs/phase-3-4.md), [teacher guide](docs/teacher-guide.md), [deployment](docs/deployment.md), and [field protocol](docs/field-protocol.md).
+Phase 3 adds read-only closure, reasoned reopening, dispute review, original timestamps, coherent report snapshots, and a native manual dialog. Phase 4 adds CI, Pages deployment, field observation tooling, and user guides. See [teacher guide](docs/teacher-guide.md), [student guide](docs/student-guide.md), [deployment](docs/deployment.md), [threat model](docs/threat-model.md), and [field protocol](docs/field-protocol.md).
 
-The field template deliberately contains no measurements. Analyze a completed run with `pnpm field:analyze measured.csv summary.json`. Synthetic unit fixtures verify arithmetic and never establish classroom performance. Generated PDFs and editable decks are available under `docs/handouts/`; their source generators are in `scripts/` and require the bundled artifact runtime/ReportLab described by their command-line arguments.
+The field template deliberately contains no measurements. Analyze a completed run with `pnpm field:analyze measured.csv summary.json`. Synthetic unit fixtures verify arithmetic and never establish classroom performance.
 
 Before using real student records, validate actual camera scanning on supported Android/iOS/desktop browsers, camera permission/denial, glare and damaged displays, cold offline startup, low-storage conditions, interruption/power-loss behavior, screen readers/zoom, backup restoration on another physical device, browser download behavior, and institutional privacy procedures. The code is an implemented baseline, not a certification that these device and operational checks have passed.
 
