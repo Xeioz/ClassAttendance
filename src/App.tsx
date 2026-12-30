@@ -15,7 +15,22 @@ export function App() {
         : 'landing';
   const [active, setActive] = useState(false);
   const [databaseMessage, setDatabaseMessage] = useState('');
+  const [dark, setDark] = useState(() => {
+    try {
+      return localStorage.getItem('attendance:theme:v1') === 'dark';
+    } catch {
+      return false;
+    }
+  });
   const busy = useTeacherBusy();
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    try {
+      localStorage.setItem('attendance:theme:v1', dark ? 'dark' : 'light');
+    } catch {
+      /* Storage may be restricted in private mode. */
+    }
+  }, [dark]);
   useEffect(() => {
     const changed = () =>
       setDatabaseMessage(
@@ -50,27 +65,45 @@ export function App() {
       >
         Skip to content
       </button>
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-4">
+      <header className="header-bar">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <button
-            className="flex items-center gap-3 text-lg"
+            className="flex min-h-11 items-center gap-3 text-left"
             disabled={busy}
             onClick={() => navigate('/')}
           >
-            <img src={`${import.meta.env.BASE_URL}icon.svg`} width="40" height="40" alt="" />
-            Attendance Desk
+            <img src={`${import.meta.env.BASE_URL}icon.svg`} width="36" height="36" alt="" />
+            <span className="grid">
+              <span className="font-display text-xl leading-none tracking-wide text-[#FBF9F4]">
+                Attendance Desk
+              </span>
+              <span className="mt-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F0DA63]">
+                <span className="inline-block h-1.5 w-1.5 bg-[#F0DA63]" aria-hidden="true" />
+                Encrypted · Offline QR
+              </span>
+            </span>
           </button>
-          {role !== 'landing' && (
-            <button className="secondary" disabled={busy} onClick={() => navigate('/')}>
-              Change role
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="header-btn"
+              aria-pressed={dark}
+              onClick={() => setDark((value) => !value)}
+            >
+              {dark ? 'Day mode' : 'Night mode'}
             </button>
-          )}
+            {role !== 'landing' && (
+              <button className="header-btn" disabled={busy} onClick={() => navigate('/')}>
+                Change role
+              </button>
+            )}
+          </div>
         </div>
       </header>
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto max-w-7xl px-4 py-6 outline-none sm:px-6 sm:py-10"
+        className="mx-auto max-w-7xl px-4 py-5 outline-none sm:px-6 sm:py-7"
       >
         {databaseMessage && (
           <p role="alert" className="notice mb-5">
@@ -78,17 +111,17 @@ export function App() {
           </p>
         )}
         <div
-          className={`mb-6 ${role === 'landing' ? 'landing-intro' : role === 'student' ? 'text-center' : 'workspace-heading'}`}
+          className={`mb-5 ${role === 'landing' ? 'landing-intro grid-bg' : role === 'student' ? 'text-center' : 'workspace-heading'}`}
         >
           <p className="eyebrow">Portable QR attendance · Browser based</p>
-          <h1 className="mt-3 text-3xl sm:text-4xl">
+          <h1 className="mt-2 text-3xl sm:text-4xl">
             {role === 'student'
               ? 'Ready for class.'
               : role === 'teacher'
                 ? 'Your teaching workspace.'
                 : 'How are you joining today?'}
           </h1>
-          <p className="mt-3 text-slate-600">
+          <p className="text-muted mt-3 text-sm sm:text-base">
             {role === 'student'
               ? 'Your student ID. Your room challenge. Your pass.'
               : role === 'teacher'
@@ -101,7 +134,7 @@ export function App() {
             <StudentPass />
             <div className="student-help">
               <OfflineStatus active={active || busy} student />
-              <p className="mt-4 text-sm text-slate-600">
+              <p className="text-muted mt-4 text-sm">
                 A QR pass alone does not record attendance. Wait for your teacher to confirm it was
                 saved.
               </p>
@@ -111,56 +144,71 @@ export function App() {
           <TeacherEntry onActive={setActive} />
         ) : (
           <div className="mx-auto grid max-w-3xl gap-5">
-            <div className="flex flex-wrap justify-center gap-2" aria-label="Security and architecture highlights">
+            <div
+              className="flex flex-wrap justify-center gap-2"
+              aria-label="Security and architecture highlights"
+            >
               <span className="trust-chip">AES-GCM-256 Encrypted</span>
               <span className="trust-chip">Offline-First PWA</span>
               <span className="trust-chip">Zero-Server · Local IndexedDB</span>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
-              <button
-                className="card role-card text-left transition-all hover:-translate-y-0.5 hover:border-emerald-700 hover:shadow-md"
-                onClick={() => navigate('/student')}
-              >
+              <button className="card role-card text-left" onClick={() => navigate('/student')}>
                 <span className="role-symbol" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
                     <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2" />
                   </svg>
                 </span>
-                <span className="eyebrow">Student</span>
-                <span className="mt-2 block text-2xl font-semibold">I am a Student →</span>
-                <span className="mt-2 block text-sm font-normal text-slate-600">
+                <span className="eyebrow">01 · Student</span>
+                <span className="font-display mt-1 block text-3xl leading-none">
+                  I am a Student →
+                </span>
+                <span className="text-muted mt-2 block text-sm font-normal">
                   Enter your ID and classroom challenge to display your dynamic QR pass.
                 </span>
               </button>
-              <button
-                className="card role-card text-left transition-all hover:-translate-y-0.5 hover:border-emerald-700 hover:shadow-md"
-                onClick={() => navigate('/teacher')}
-              >
+              <button className="card role-card text-left" onClick={() => navigate('/teacher')}>
                 <span className="role-symbol" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
                     <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" />
                     <path d="M9 12l2 2 4-4" />
                   </svg>
                 </span>
-                <span className="eyebrow">Teacher</span>
-                <span className="mt-2 block text-2xl font-semibold">I am a Teacher →</span>
-                <span className="mt-2 block text-sm font-normal text-slate-600">
+                <span className="eyebrow">02 · Teacher</span>
+                <span className="font-display mt-1 block text-3xl leading-none">
+                  I am a Teacher →
+                </span>
+                <span className="text-muted mt-2 block text-sm font-normal">
                   Unlock your encrypted vault, manage classes, scan QR passes and export reports.
                 </span>
               </button>
             </div>
-            <section className="card flex flex-wrap items-center justify-between gap-4 border-emerald-900/20 bg-emerald-50/50">
+            <section className="theme-bg flex flex-wrap items-center justify-between gap-4 p-6">
               <div className="max-w-lg">
                 <p className="eyebrow">Portfolio preview</p>
-                <p className="mt-1 text-base font-semibold text-ink">
+                <p className="font-display mt-1 text-2xl leading-tight text-[#161614]">
                   Explore with sample classes &amp; live QR simulator
                 </p>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1.5 text-sm text-[#161614]/85">
                   Seeds 2 classes, 20 students, past closed sessions, and an active session (Demo
-                  PIN <span className="font-mono font-semibold">123456</span>) in this browser.
+                  PIN <span className="font-mono font-bold">123456</span>) in this browser.
                 </p>
               </div>
               <button
@@ -185,17 +233,19 @@ export function App() {
           </p>
         )}
       </main>
-      <footer className="mx-auto max-w-7xl px-5 pb-8 text-xs text-slate-600">
-        <a
-          className="inline-flex min-h-12 items-center font-semibold underline"
-          href={`${import.meta.env.BASE_URL}guide.html`}
-        >
-          Teacher & student guide
-        </a>
-        <p>
-          Prepare this browser while connected before offline use. Confirm student identity before
-          recording attendance.
-        </p>
+      <footer className="text-muted mx-auto max-w-7xl border-t border-[var(--border-hairline)] px-5 py-6 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p>
+            Prepare this browser while connected before offline use. Confirm student identity before
+            recording attendance.
+          </p>
+          <a
+            className="inline-flex min-h-11 items-center font-bold uppercase tracking-wider text-ink underline"
+            href={`${import.meta.env.BASE_URL}guide.html`}
+          >
+            Teacher &amp; student guide
+          </a>
+        </div>
       </footer>
     </>
   );

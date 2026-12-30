@@ -151,11 +151,11 @@ export function TeacherPortal({ onActive }: { onActive: (active: boolean) => voi
       <TeacherWorkspace keys={keys} onActive={onActive} />
     </>
   ) : (
-    <div className="mx-auto grid max-w-md gap-5">
-      <form noValidate className="card grid gap-5" onSubmit={unlock} aria-busy={busy}>
+    <div className="teacher-auth-layout">
+      <form noValidate className="card grid gap-4" onSubmit={unlock} aria-busy={busy}>
         <div>
           <p className="eyebrow">Teacher workspace</p>
-          <h2 className="mt-2 text-2xl">
+          <h2 className="mt-1.5 text-2xl">
             {error && exists === undefined
               ? 'Storage unavailable'
               : exists === undefined
@@ -164,11 +164,11 @@ export function TeacherPortal({ onActive }: { onActive: (active: boolean) => voi
                   ? 'Create your teacher PIN'
                   : 'Unlock teacher portal'}
           </h2>
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="text-muted mt-1.5 text-sm">
             Records stay in this browser. Your Master PIN is never sent to a server.
           </p>
         </div>
-        <p className="notice">
+        <p className="notice text-xs">
           A short numeric PIN has limited resistance to offline guessing. Use a long random PIN,
           protect this device, and keep encrypted backups. Encryption alone does not establish legal
           compliance.
@@ -229,69 +229,71 @@ export function TeacherPortal({ onActive }: { onActive: (active: boolean) => voi
           </p>
         ) : null}
       </form>
-      <section className="card grid gap-3 border-emerald-900/20 bg-emerald-50/40">
-        <div>
-          <p className="eyebrow">Interactive demo</p>
-          <p className="mt-1 text-sm text-slate-700">
-            Load 2 sample classes, 20 students, closed history and a live QR session (PIN{' '}
-            <span className="font-mono font-semibold">123456</span>).
-          </p>
-        </div>
-        {exists && !confirmDemoReplace ? (
-          <button
-            type="button"
-            className="secondary justify-self-start"
-            disabled={busy}
-            onClick={() => setConfirmDemoReplace(true)}
-          >
-            Replace local records with demo…
-          </button>
-        ) : exists && confirmDemoReplace ? (
-          <div className="grid gap-2">
-            <p className="notice">
-              Loading the demo replaces existing browser records. Export a backup first if you need
-              to keep them.
+      <div className="grid gap-5">
+        <section className="theme-bg grid gap-3 p-5">
+          <div>
+            <p className="eyebrow">Interactive demo</p>
+            <p className="mt-1 text-sm text-[#161614]">
+              Load 2 sample classes, 20 students, closed history and a live QR session (PIN{' '}
+              <span className="font-mono font-bold">123456</span>).
             </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn"
-                disabled={busy}
-                onClick={() => void launchDemo()}
-              >
-                {busy ? 'Preparing demo…' : 'Confirm load demo workspace'}
-              </button>
-              <button
-                type="button"
-                className="secondary"
-                disabled={busy}
-                onClick={() => setConfirmDemoReplace(false)}
-              >
-                Cancel
-              </button>
-            </div>
           </div>
-        ) : (
-          <button
-            type="button"
-            className="secondary justify-self-start"
-            disabled={busy || exists === undefined}
-            onClick={() => void launchDemo()}
-          >
-            {busy ? 'Preparing demo…' : 'Load interactive demo workspace'}
-          </button>
-        )}
-      </section>
-      <BackupControls
-        onRestored={() => {
-          setPin('');
-          setConfirmation('');
-          setError('');
-          setExists(undefined);
-          setRevision((value) => value + 1);
-          pinInput.current?.focus();
-        }}
-      />
+          {exists && !confirmDemoReplace ? (
+            <button
+              type="button"
+              className="btn justify-self-start"
+              disabled={busy}
+              onClick={() => setConfirmDemoReplace(true)}
+            >
+              Replace local records with demo…
+            </button>
+          ) : exists && confirmDemoReplace ? (
+            <div className="grid gap-2">
+              <p className="notice">
+                Loading the demo replaces existing browser records. Export a backup first if you
+                need to keep them.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={busy}
+                  onClick={() => void launchDemo()}
+                >
+                  {busy ? 'Preparing demo…' : 'Confirm load demo workspace'}
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => setConfirmDemoReplace(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn justify-self-start"
+              disabled={busy || exists === undefined}
+              onClick={() => void launchDemo()}
+            >
+              {busy ? 'Preparing demo…' : 'Load interactive demo workspace'}
+            </button>
+          )}
+        </section>
+        <BackupControls
+          onRestored={() => {
+            setPin('');
+            setConfirmation('');
+            setError('');
+            setExists(undefined);
+            setRevision((value) => value + 1);
+            pinInput.current?.focus();
+          }}
+        />
+      </div>
     </div>
   );
 }

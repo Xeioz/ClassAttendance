@@ -87,51 +87,53 @@ export function BackupControls({
       ) : (
         <form
           onSubmit={restore}
-          className="grid gap-4"
+          className="grid gap-3"
           aria-describedby={`${id}-description`}
           aria-busy={busy}
         >
-          <label>
-            {t('readiness.backup.file')}
-            <input
-              type="file"
-              accept=".json,application/json"
-              onChange={(event) => {
-                setFile(event.target.files?.[0]);
-                setConfirm(false);
-                setMessage('');
-                setRestoreError(false);
-              }}
-              aria-invalid={restoreError || undefined}
-              aria-describedby={restoreError ? `${id}-result` : undefined}
-              required
-              disabled={busy}
-            />
-          </label>
-          <label>
-            {t('readiness.backup.pin')}
-            <input
-              type="password"
-              inputMode="numeric"
-              autoComplete="off"
-              value={pin}
-              onChange={(event) => {
-                setPin(event.target.value);
-                setRestoreError(false);
-              }}
-              aria-invalid={restoreError || undefined}
-              aria-describedby={`${id}-pin-help${restoreError ? ` ${id}-result` : ''}`}
-              required
-              disabled={busy}
-            />
-          </label>
-          <p id={`${id}-pin-help`} className="text-sm text-slate-600">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label>
+              {t('readiness.backup.file')}
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={(event) => {
+                  setFile(event.target.files?.[0]);
+                  setConfirm(false);
+                  setMessage('');
+                  setRestoreError(false);
+                }}
+                aria-invalid={restoreError || undefined}
+                aria-describedby={restoreError ? `${id}-result` : undefined}
+                required
+                disabled={busy}
+              />
+            </label>
+            <label>
+              {t('readiness.backup.pin')}
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                value={pin}
+                onChange={(event) => {
+                  setPin(event.target.value);
+                  setRestoreError(false);
+                }}
+                aria-invalid={restoreError || undefined}
+                aria-describedby={`${id}-pin-help${restoreError ? ` ${id}-result` : ''}`}
+                required
+                disabled={busy}
+              />
+            </label>
+          </div>
+          <p id={`${id}-pin-help`} className="text-muted text-xs">
             {t('readiness.backup.pinHelp')}
           </p>
-          <label className="flex min-h-12 items-center gap-3 font-normal">
+          <label className="flex min-h-12 items-center gap-3 text-xs font-normal normal-case tracking-normal">
             <input
               type="checkbox"
-              className="h-6 min-h-0 w-6"
+              className="h-5 min-h-0 w-5 shrink-0"
               checked={confirm}
               onChange={(event) => setConfirm(event.target.checked)}
               disabled={busy}
@@ -140,7 +142,7 @@ export function BackupControls({
             />
             {t('readiness.backup.replace')}
           </label>
-          <p id={`${id}-templates`} className="text-sm text-slate-600">
+          <p id={`${id}-templates`} className="text-muted text-xs">
             {t('readiness.backup.templates')}
           </p>
           <button

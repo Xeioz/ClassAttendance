@@ -133,10 +133,7 @@ export function TeacherWorkspace({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[256px_minmax(0,1fr)]">
       {workspaceNotice && root && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-700 bg-emerald-50 p-4 lg:col-span-2"
-        >
+        <p role="status" className="theme-bg p-4 text-sm font-medium lg:col-span-2">
           {workspaceNotice}
         </p>
       )}
@@ -155,7 +152,7 @@ export function TeacherWorkspace({
         )}
         <div className="mb-5 flex items-center justify-between gap-2">
           <h2 className="text-xl">Your classes</h2>
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold">
+          <span className="border border-[var(--border-hairline)] bg-accent px-2.5 py-0.5 font-mono text-xs font-bold text-accent-ink">
             {classes.length}
           </span>
         </div>
@@ -193,14 +190,16 @@ export function TeacherWorkspace({
               <button
                 key={item.id}
                 aria-current={classId === item.id ? 'page' : undefined}
-                className={`rounded-xl border p-3 text-left ${classId === item.id ? 'border-forest bg-emerald-50' : 'border-slate-200'}`}
+                className={`border p-3 text-left transition-colors ${classId === item.id ? 'border-[#161614] bg-accent text-accent-ink' : 'border-[var(--border-hairline)] bg-surface text-ink hover:bg-[var(--bg-grid)]'}`}
                 disabled={busy}
                 onClick={() => navigate(classPath(item.id))}
               >
                 <span className="block font-semibold">
                   {item.course} / {item.section}
                 </span>
-                <span className="mt-1 block text-xs font-normal text-slate-600">
+                <span
+                  className={`mt-1 block text-xs font-normal ${classId === item.id ? 'text-[#161614]/80' : 'text-muted'}`}
+                >
                   {item.term}
                   {active?.classId === item.id ? ' · ● Active session' : ''}
                 </span>
@@ -240,10 +239,10 @@ export function TeacherWorkspace({
           </button>
         )}
         {active && active.id !== sessionId && (
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-700 bg-emerald-50 p-4">
+          <div className="active-banner mb-5 flex flex-wrap items-center justify-between gap-3 p-4">
             <p>
-              <strong>Attendance in progress</strong>
-              <span className="mt-1 block text-sm">
+              <strong className="font-display text-lg tracking-wide">Attendance in progress</strong>
+              <span className="mt-0.5 block text-sm">
                 {active.course} / {active.section}
               </span>
             </p>

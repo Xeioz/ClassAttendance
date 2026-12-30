@@ -40,7 +40,7 @@ export function StudentHistoryPanel({
   return (
     <section
       aria-label={`Attendance history for ${student.name}`}
-      className="card border-emerald-700/40 bg-emerald-50/30"
+      className="card grid-bg"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -85,12 +85,12 @@ export function StudentHistoryPanel({
           {total > 0 && (
             <div className="mt-4">
               <div
-                className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
+                className="flex h-3 w-full overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
                 role="img"
                 aria-label={`${summary.present} present, ${summary.late} late, ${summary.excused} excused, ${summary.absent} absent`}
               >
                 <div
-                  className="bg-forest"
+                  className="bg-emerald-700"
                   style={{ width: `${(summary.present / total) * 100}%` }}
                 />
                 <div

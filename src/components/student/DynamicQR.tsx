@@ -35,24 +35,27 @@ export function DynamicQR({ id, challenge }: { id: string; challenge: string }) 
   }, [id, challenge, epoch]);
   return (
     <div className="grid justify-items-center gap-4">
-      <canvas
-        ref={canvas}
-        role="img"
-        aria-label={`Attendance pass for student ${id}`}
-        className="rounded-xl border border-slate-200"
-      />
+      <div className="grid-bg flex w-full justify-center border border-[var(--border-hairline)] p-5">
+        <div className="border border-[#161614] bg-white p-2">
+          <canvas
+            ref={canvas}
+            role="img"
+            aria-label={`Attendance pass for student ${id}`}
+          />
+        </div>
+      </div>
       {error ? (
         <p role="alert" className="notice">
           {error}
         </p>
       ) : null}
       <div className="text-center">
-        <p className="text-xl font-semibold tracking-wider">{id}</p>
-        <p className="text-sm text-slate-600">
+        <p className="font-mono text-xl font-bold tracking-wider">{id}</p>
+        <p className="text-muted text-sm tabular-nums">
           Room challenge {challenge} · Refresh in {30 - (Math.floor(now / 1000) % 30)}s
         </p>
       </div>
-      <p className="text-center text-sm text-slate-600">{lockStatus}</p>
+      <p className="text-muted text-center text-sm">{lockStatus}</p>
       <p className="notice">
         Show this pass to your teacher. Attendance is recorded only after the teacher confirms it
         was saved.

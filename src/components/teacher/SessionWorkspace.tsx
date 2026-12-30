@@ -239,12 +239,12 @@ export function SessionWorkspace({
             <div className="mt-4">
               {summary.total > 0 && (
                 <div
-                  className="mb-2 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
+                  className="mb-2 flex h-3 w-full overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-grid)]"
                   role="img"
                   aria-label={`${summary.counts.PRESENT} present, ${summary.counts.LATE} late, ${summary.counts.EXCUSED} excused, ${summary.counts.ABSENT} absent, ${summary.counts.PENDING} not yet recorded`}
                 >
                   <div
-                    className="bg-forest transition-all"
+                    className="bg-emerald-700 transition-all"
                     style={{ width: `${(summary.counts.PRESENT / summary.total) * 100}%` }}
                   />
                   <div
@@ -313,8 +313,8 @@ export function SessionWorkspace({
                 onPending={setPending}
                 paused={manualOpen || reviewing || view !== 'scan' || busy}
               />
-              <details className="rounded-xl border border-slate-200 bg-paper p-4">
-                <summary className="cursor-pointer text-sm font-semibold text-ink">
+              <details className="grid-bg border border-[var(--border-hairline)] p-4">
+                <summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-ink">
                   QR scan simulator (no camera needed)
                 </summary>
                 <p className="mt-2 text-xs text-slate-600">
@@ -469,7 +469,13 @@ export function SessionWorkspace({
                           {student.displayId ?? student.id}
                         </td>
                         <td className="p-3">{student.name}</td>
-                        <td className="p-3 font-semibold">{entry?.status ?? 'Not yet recorded'}</td>
+                        <td className="p-3">
+                          <span
+                            className={`status-pill status-${(entry?.status ?? 'pending').toLowerCase()}`}
+                          >
+                            {entry?.status ?? 'Not yet recorded'}
+                          </span>
+                        </td>
                         <td className="p-3">
                           {entry && entry.status !== 'ABSENT'
                             ? new Date(entry.originalAt ?? entry.at).toLocaleTimeString()
